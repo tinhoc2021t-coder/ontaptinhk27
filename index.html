@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Tương Tác - Tin Học 7</title>
+    <style>
+        :root {
+            --primary-green: #28a745;
+            --primary-yellow: #ffeb3b;
+            --primary-blue: #007bff;
+            --bg-light: #f4f7f6;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* I. Giao diện A: Tiêu đề */
+        .header-title {
+            background-color: var(--primary-green);
+            color: var(--primary-yellow);
+            padding: 15px 30px;
+            border: 4px solid #1e7e34;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            box-shadow: 0 8px 0 #155724, 0 15px 20px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+            transform: perspective(500px) rotateX(5deg);
+        }
+
+        .author-name {
+            color: var(--primary-blue);
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        /* I. Giao diện B1: Các nút điều khiển */
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 900px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-login { background-color: #6c757d; color: white; }
+        .btn-start { background-color: #28a745; color: white; }
+        .btn-submit { background-color: #dc3545; color: white; }
+        .btn-redo { background-color: #ffc107; color: black; }
+        .btn-show-ans { background-color: #17a2b8; color: white; }
+
+        button:disabled {
+            background-color: #cccccc !important;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .score-display {
+            background: #e9ecef;
+            padding: 8px 15px;
+            border: 2px inset #ccc;
+            min-width: 50px;
+            text-align: center;
+            font-weight: bold;
+            color: #d9534f;
+        }
+
+        .timer-display {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff0000;
+            background: #333;
+            padding: 5px 15px;
+            border-radius: 5px;
+        }
+
+        /* I. Giao diện B2: Không gian hiện câu hỏi */
+        #quiz-container {
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            overflow-y: auto;
+            background: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .question-item {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .options-list li {
+            margin: 8px 0;
+        }
+
+        .correct-answer-text {
+            color: #28a745;
+            font-weight: bold;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Footer buttons */
+        .footer-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .status-msg {
+            margin-top: 10px;
+            font-style: italic;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- A. Tiêu đề -->
+    <div class="header-title">
+        Bài Kiểm Tra Tương Tác – ÔN TẬP KIỂM TRA HK2 TIN HỌC 7
+    </div>
+    <div class="author-name">Nguyễn Thị Nga</div>
+
+    <!-- B1. Nút chức năng phía trên -->
+    <div class="controls-row">
+        <div class="input-group">
+            <input type="text" id="studentName" placeholder="Họ và tên...">
+            <input type="text" id="studentClass" placeholder="Lớp..." style="width: 80px;">
+        </div>
+        <button id="btnLogin" class="btn-login" onclick="login()">Đăng nhập</button>
+        <button id="btnStart" class="btn-start" onclick="startQuiz()" disabled>Làm bài</button>
+        
+        <div style="display: flex; align-items: center; gap: 5px;">
+            <span>Điểm tổng:</span>
+            <div id="totalScore" class="score-display">0.0</div>
+        </div>
+
+        <div class="timer-display" id="timer">30:00</div>
+    </div>
+
+    <!-- B2. Không gian câu hỏi -->
+    <div id="quiz-container">
+        <div style="text-align: center; color: #999; margin-top: 200px;">
+            Vui lòng đăng nhập và bấm "Làm bài" để bắt đầu.
+        </div>
+    </div>
+
+    <!-- B3. Nút chức năng phía dưới -->
+    <div class="footer-controls">
+        <button id="btnSubmit" class="btn-submit" onclick="submitQuiz()" disabled>Nộp bài</button>
+        <button id="btnRedo" class="btn-redo" onclick="redoQuiz()" disabled>Làm lại bài</button>
+        <button id="btnShowAns" class="btn-show-ans" onclick="showAnswers()" disabled>Hiện đáp án</button>
+    </div>
+
+    <div id="statusMsg" class="status-msg"></div>
+
+    <script>
+        // --- CẤU HÌNH ---
+        // THAY THẾ LINK WEB APP CỦA BẠN VÀO ĐÂY
+        const WEB_APP_URL = ""; 
+
+        const quizData = [
+            { id: 40, q: "Nếu các ô C1, C2, C3, C4 lần lượt chứa 'Điểm', 7, 8, 9. Kết quả của hàm COUNT(C1:C4) là bao nhiêu?", a: "4", b: "3", c: "1", d: "0", ans: "B" },
+            { id: 41, q: "Thao tác 'Trộn và căn giữa' (Merge & Center) được sử dụng để làm gì?", a: "Căn lề văn bản trong một ô.", b: "Gộp nhiều ô thành một ô duy nhất và căn văn bản vào giữa ô đó.", c: "Chia một ô thành nhiều ô nhỏ.", d: "Đặt đường viền cho các ô.", ans: "B" },
+            { id: 42, q: "Để in một phần cụ thể của trang tính mà không in toàn bộ, em cần thiết lập gì?", a: "Page Break", b: "Print Area", c: "Orientation", d: "Margins", ans: "B" },
+            { id: 43, q: "Nút lệnh nào cho phép thay đổi màu nền của ô?", a: "Font Color", b: "Fill Color", c: "Border", d: "Conditional Formatting", ans: "B" },
+            { id: 44, q: "Chế độ xem nào giúp em nhìn thấy trang tính sẽ xuất hiện như thế nào khi được in, bao gồm cả các dấu ngắt trang?", a: "Normal View", b: "Page Break Preview", c: "Page Layout View", d: "Custom View", ans: "B" },
+            { id: 45, q: "Để đặt đường viền cho một ô hoặc một khối ô, em sử dụng nút lệnh nào trong nhóm Font trên dải lệnh Home?", a: "Bold", b: "Italic", c: "Borders", d: "Underline", ans: "C" },
+            { id: 46, q: "Thao tác thay đổi hướng giấy in từ chiều dọc sang chiều ngang được gọi là gì?", a: "Margins", b: "Size", c: "Orientation", d: "Print Titles", ans: "C" },
+            { id: 47, q: "Header và Footer được sử dụng để làm gì khi in trang tính?", a: "Thay đổi kích thước phông chữ của toàn bộ trang tính.", b: "Chèn văn bản hoặc hình ảnh vào đầu hoặc cuối mỗi trang in.", c: "Đặt mật khẩu bảo vệ trang tính.", d: "Tạo các công thức tự động.", ans: "B" },
+            { id: 48, q: "Trong hộp thoại Print, để chọn chỉ in các trang từ 3 đến 5, em sẽ thiết lập vào mục nào?", a: "Print Active Sheets", b: "Print Selection", c: "Pages: 3 to 5", d: "Collate", ans: "C" },
+            { id: 49, q: "Để xem trước khi in, em thường vào đâu?", a: "Thẻ Insert", b: "Thẻ Data", c: "File -> Print", d: "Thẻ View -> Page Layout", ans: "C" },
+            { id: 50, q: "Việc định dạng trang tính giúp gì cho người dùng?", a: "Giảm kích thước tệp tin.", b: "Tăng tốc độ tính toán.", c: "Làm cho dữ liệu dễ đọc, đẹp mắt và chuyên nghiệp hơn.", d: "Bảo vệ dữ liệu khỏi chỉnh sửa.", ans: "C" },
+            { id: 51, q: "Trong bài thực hành tổng hợp, em có thể sử dụng những kiến thức nào đã học?", a: "Chỉ định dạng số tiền và ngày tháng.", b: "Chỉ lập công thức tính toán.", c: "Tổng hợp các kiến thức về định dạng, công thức và hàm.", d: "Chỉ tạo bài trình chiếu.", ans: "C" },
+            { id: 52, q: "Một bảng tính theo dõi điểm học tập của học sinh cần có các cột thông tin cơ bản nào?", a: "Tên học sinh, Ngày sinh, Địa chỉ.", b: "Tên học sinh, Môn học, Điểm thành phần, Điểm trung bình.", c: "Môn học, Giáo viên, Số tiết.", d: "Lớp học, Sĩ số, Học kì.", ans: "B" },
+            { id: 53, q: "Để tính điểm trung bình môn của một học sinh dựa trên các điểm thành phần (ví dụ: điểm miệng, điểm 15 phút, điểm 1 tiết), em nên sử dụng hàm nào?", a: "SUM", b: "MAX", c: "AVERAGE", d: "MIN", ans: "C" },
+            { id: 54, q: "Giả sử cột 'Điểm miệng' là B, 'Điểm 15 phút' là C, 'Điểm 1 tiết' là D. Để tính điểm trung bình cho học sinh đầu tiên ở hàng 2, công thức nào là đúng?", a: "=AVERAGE(B2:D2)", b: "=(B2+C2+D2)/3", c: "Cả A và B đều đúng.", d: "Cả A và B đều sai.", ans: "C" },
+            { id: 55, q: "Sau khi nhập công thức cho ô đầu tiên của cột 'Điểm trung bình', làm thế nào để áp dụng công thức đó cho các học sinh còn lại một cách nhanh chóng?", a: "Gõ lại công thức cho từng ô.", b: "Sử dụng tính năng Fill Handle (kéo chuột ở góc dưới bên phải ô).", c: "Sao chép và dán công thức vào từng ô.", d: "Không thể thực hiện được.", ans: "B" },
+            { id: 56, q: "Để làm nổi bật tiêu đề của bảng tính điểm, em có thể sử dụng định dạng nào?", a: "Tăng cỡ chữ, in đậm, trộn và căn giữa.", b: "Chỉ thay đổi màu nền.", c: "Chỉ in nghiêng chữ.", d: "Giảm cỡ chữ, in thường.", ans: "A" },
+            { id: 57, q: "Khi lập bảng tính theo dõi điểm, việc định dạng số (ví dụ: chỉ lấy 1 chữ số thập phân cho điểm trung bình) giúp gì?", a: "Tiết kiệm dung lượng lưu trữ.", b: "Làm cho bảng tính dễ nhìn và gọn gàng hơn.", c: "Tăng độ chính xác của kết quả.", d: "Không có lợi ích gì đáng kể.", ans: "B" },
+            { id: 58, q: "Để tính tổng số học sinh trong lớp (giả sử mỗi học sinh một hàng), em có thể sử dụng hàm nào?", a: "SUM", b: "AVERAGE", c: "MAX", d: "COUNT", ans: "D" },
+            { id: 59, q: "Mục đích của việc thực hành tổng hợp là gì?", a: "Học các hàm mới.", b: "Ôn tập và áp dụng các kiến thức, kĩ năng đã học vào giải quyết một bài toán cụ thể.", c: "Giúp học sinh làm quen với các phần mềm mới.", d: "Đánh giá khả năng ghi nhớ lý thuyết.", ans: "B" },
+            { id: 60, q: "Khi in bảng tính điểm, nếu muốn đảm bảo tất cả các cột tiêu đề (Tên học sinh, Môn học,...) luôn hiển thị trên mỗi trang in, em nên dùng tính năng nào?", a: "Page Breaks", b: "Print Titles", c: "Margins", d: "Scaling", ans: "B" },
+            { id: 61, q: "Để mở một chương trình bảng tính, em thường làm gì?", a: "Nháy đúp vào biểu tượng trên màn hình nền hoặc tìm trong Start Menu.", b: "Mở trình duyệt web.", c: "Mở thư mục My Documents.", d: "Khởi động lại máy tính.", ans: "A" },
+            { id: 62, q: "Thao tác nào giúp lưu lại bảng tính đang làm việc?", a: "File -> Open", b: "File -> New", c: "File -> Save hoặc Save As", d: "File -> Print", ans: "C" },
+            { id: 63, q: "Để tạo một bảng tính mới hoàn toàn, em chọn lệnh nào?", a: "Open", b: "Save", c: "New", d: "Close", ans: "C" },
+            { id: 64, q: "Khi cần chỉnh sửa nội dung một ô đã nhập, em làm thế nào?", a: "Gõ đè nội dung mới lên.", b: "Nháy đúp chuột vào ô đó hoặc chọn ô và nhấn F2.", c: "Nhấn phím Delete.", d: "Kéo Fill Handle.", ans: "B" },
+            { id: 65, q: "Để di chuyển một khối ô dữ liệu từ vị trí này sang vị trí khác, em sử dụng thao tác nào?", a: "Copy và Paste", b: "Cut và Paste", c: "Chỉ Copy", d: "Chỉ Paste", ans: "B" },
+            { id: 66, q: "Lợi ích của việc sao chép công thức sử dụng địa chỉ tương đối là gì?", a: "Giúp công thức giữ nguyên giá trị ban đầu.", b: "Tự động điều chỉnh tham chiếu ô phù hợp với vị trí mới.", c: "Biến công thức thành văn bản.", d: "Chỉ hoạt động với các hàm có sẵn.", ans: "B" },
+            { id: 67, q: "Khi chương trình bảng tính hiển thị #### trong một ô, điều đó có nghĩa là gì?", a: "Ô đó đang chứa lỗi công thức.", b: "Ô đó chứa văn bản không hợp lệ.", c: "Độ rộng của cột không đủ để hiển thị hết nội dung.", d: "Ô đó trống.", ans: "C" },
+            { id: 68, q: "Để điều chỉnh độ rộng của cột sao cho vừa khít với nội dung dài nhất trong cột, em làm thế nào?", a: "Kéo thủ công viền cột.", b: "Nháy đúp chuột vào đường phân cách giữa hai tiêu đề cột.", c: "Sử dụng Format -> AutoFit Column Width.", d: "Cả B và C đều đúng.", ans: "D" },
+            { id: 69, q: "Phím tắt nào thường được dùng để hoàn tác (undo) thao tác vừa thực hiện?", a: "Ctrl + S", b: "Ctrl + C", c: "Ctrl + Z", d: "Ctrl + V", ans: "C" },
+            { id: 70, q: "Luyện tập sử dụng phần mềm bảng tính giúp em điều gì?", a: "Thuộc lòng các hàm.", b: "Nâng cao kĩ năng thao tác và giải quyết vấn đề thực tế.", c: "Tự động hóa mọi công việc.", d: "Chỉ làm quen với giao diện phần mềm.", ans: "B" },
+            { id: 71, q: "Mục đích chính của việc tạo bài trình chiếu là gì?", a: "Viết báo cáo khoa học.", b: "Trình bày thông tin một cách trực quan, sinh động và dễ hiểu trước khán giả.", c: "Lưu trữ dữ liệu lớn.", d: "Chỉnh sửa hình ảnh.", ans: "B" },
+            { id: 72, q: "Thành phần cơ bản nhất của một bài trình chiếu là gì?", a: "Thẻ Home.", b: "Slide (trang chiếu).", c: "Công cụ vẽ.", d: "Thanh trạng thái.", ans: "B" },
+            { id: 73, q: "Để thêm một trang chiếu mới vào bài trình chiếu, em chọn lệnh nào?", a: "Save", b: "Open", c: "New Slide", d: "Delete Slide", ans: "C" },
+            { id: 74, q: "Khi muốn thay đổi bố cục (layout) của một trang chiếu, em sẽ sử dụng chức năng nào?", a: "Design", b: "Transitions", c: "Layout", d: "Animations", ans: "C" },
+            { id: 75, q: "Chức năng nào giúp tạo hiệu ứng chuyển động cho các đối tượng (chữ, hình ảnh) trên một trang chiếu?", a: "Transitions (Chuyển tiếp)", b: "Animations (Hoạt hình)", c: "Design (Thiết kế)", d: "Slide Show (Trình chiếu)", ans: "B" },
+            { id: 76, q: "Để thay đổi cách một trang chiếu xuất hiện khi chuyển từ trang chiếu này sang trang chiếu khác, em sử dụng chức năng nào?", a: "Animations", b: "Transitions", c: "Design", d: "Layout", ans: "B" },
+            { id: 77, q: "Khi muốn bắt đầu trình chiếu từ trang chiếu đầu tiên, em nhấn phím tắt nào?", a: "F2", b: "F5", c: "F7", d: "F12", ans: "B" },
+            { id: 78, q: "Thẻ nào chứa các tùy chọn để chọn mẫu thiết kế (theme) cho bài trình chiếu?", a: "Home", b: "Insert", c: "Design", d: "View", ans: "C" },
+            { id: 79, q: "Để chèn hình ảnh vào trang chiếu, em chọn thẻ nào và nút lệnh nào?", a: "Home -> Picture", b: "Insert -> Picture", c: "Design -> Picture", d: "Transitions -> Picture", ans: "B" },
+            { id: 80, q: "Để thoát khỏi chế độ trình chiếu (Slide Show), em nhấn phím nào?", a: "Enter", b: "Spacebar", c: "Esc", d: "Tab", ans: "C" }
+        ];
+
+        let timer;
+        let timeLeft = 1800; // 30 phút
+        let hasSubmitted = false;
+        let isLoggedIn = false;
+
+        function login() {
+            const name = document.getElementById('studentName').value.trim();
+            const lop = document.getElementById('studentClass').value.trim();
+
+            if (name === "" || lop === "") {
+                showMessage("Vui lòng nhập đầy đủ Họ tên và Lớp!", "red");
+                return;
+            }
+
+            isLoggedIn = true;
+            document.getElementById('btnStart').disabled = false;
+            document.getElementById('btnLogin').disabled = true;
+            document.getElementById('studentName').disabled = true;
+            document.getElementById('studentClass').disabled = true;
+            showMessage("Đăng nhập thành công! Hãy nhấn 'Làm bài'.", "green");
+        }
+
+        function startQuiz() {
+            if (!isLoggedIn) return;
+            
+            renderQuestions();
+            document.getElementById('btnStart').disabled = true;
+            document.getElementById('btnSubmit').disabled = false;
+            document.getElementById('btnRedo').disabled = false;
+            document.getElementById('btnShowAns').disabled = false;
+
+            startTimer();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = "";
+
+            quizData.forEach((item, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "question-item";
+                qDiv.innerHTML = `
+                    <span class="question-text">Câu ${item.id}: ${item.q}</span>
+                    <ul class="options-list">
+                        <li><label><input type="radio" name="q${item.id}" value="A"> A. ${item.a}</label></li>
+                        <li><label><input type="radio" name="q${item.id}" value="B"> B. ${item.b}</label></li>
+                        <li><label><input type="radio" name="q${item.id}" value="C"> C. ${item.c}</label></li>
+                        <li><label><input type="radio" name="q${item.id}" value="D"> D. ${item.d}</label></li>
+                    </ul>
+                    <div class="correct-answer-text" id="ans-${item.id}">Đáp án đúng: ${item.ans}</div>
+                `;
+                container.appendChild(qDiv);
+            });
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    submitQuiz();
+                    return;
+                }
+                timeLeft--;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const min = Math.floor(timeLeft / 60);
+            const sec = timeLeft % 60;
+            document.getElementById('timer').innerText = 
+                `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        function submitQuiz() {
+            if (hasSubmitted) {
+                showMessage("Bạn đã nộp bài rồi!", "orange");
+                return;
+            }
+
+            let correctCount = 0;
+            quizData.forEach(item => {
+                const selected = document.querySelector(`input[name="q${item.id}"]:checked`);
+                if (selected && selected.value === item.ans) {
+                    correctCount++;
+                }
+            });
+
+            const totalCount = quizData.length;
+            const score = ((correctCount * 10) / totalCount).toFixed(1);
+
+            document.getElementById('totalScore').innerText = score;
+            hasSubmitted = true;
+            clearInterval(timer);
+
+            // Vô hiệu hóa các input
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(r => r.disabled = true);
+            document.getElementById('btnSubmit').disabled = true;
+
+            // Gửi lên Google Sheet
+            sendDataToGoogleSheet(score, correctCount, totalCount);
+        }
+
+        async function sendDataToGoogleSheet(score, correctCount, totalCount) {
+            if (!WEB_APP_URL) {
+                showMessage("Lỗi: Chưa cấu hình WEB_APP_URL!", "red");
+                return;
+            }
+
+            const payload = {
+                hoTen: document.getElementById('studentName').value,
+                lop: document.getElementById('studentClass').value,
+                diem: score,
+                soDung: correctCount,
+                tongSoCau: totalCount
+            };
+
+            showMessage("Đang lưu điểm...", "blue");
+
+            try {
+                // Sử dụng mode: 'no-cors' theo yêu cầu
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                showMessage("Đã nộp bài và lưu điểm thành công!", "green");
+            } catch (error) {
+                console.error(error);
+                showMessage("Có lỗi xảy ra khi gửi dữ liệu!", "red");
+            }
+        }
+
+        function redoQuiz() {
+            if (document.getElementById('btnShowAns').disabled && hasSubmitted) {
+                showMessage("Không được làm lại bài sau khi đã xem đáp án!", "red");
+                return;
+            }
+
+            hasSubmitted = false;
+            timeLeft = 1800;
+            document.getElementById('totalScore').innerText = "0.0";
+            document.getElementById('btnSubmit').disabled = false;
+            renderQuestions();
+            startTimer();
+            showMessage("Đã bắt đầu lại bài thi.", "blue");
+        }
+
+        function showAnswers() {
+            const ansTexts = document.querySelectorAll('.correct-answer-text');
+            ansTexts.forEach(t => t.style.display = "block");
+            
+            // Theo yêu cầu: Dùng nút này là không được làm lại bài
+            document.getElementById('btnRedo').disabled = true;
+            document.getElementById('btnShowAns').disabled = true;
+            showMessage("Đã hiện đáp án. Bạn không thể làm lại bài nữa.", "orange");
+        }
+
+        function showMessage(msg, color) {
+            const m = document.getElementById('statusMsg');
+            m.innerText = msg;
+            m.style.color = color;
+        }
+    </script>
+</body>
+</html>
